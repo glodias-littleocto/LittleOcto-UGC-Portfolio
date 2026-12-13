@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Littleocto UGC Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Lilita+One&family=Playfair+Display:ital,wght@1,600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0a0e;
+    --grad:linear-gradient(90deg,#ff7a2e 0%,#ff2a1a 100%);
+    --grad-red:linear-gradient(90deg,#ff5a1f 0%,#ff1a1a 100%);
+    --cw:min(70vw,280px);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none}
+
+  /* ===== Desktop: fixed 1296x729 stage, scaled to fit ===== */
+  #stage{
+    position:absolute;left:50%;top:50%;width:1296px;height:729px;
+    transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center;
+    background:var(--bg);overflow:hidden;
+  }
+  .slide{
+    position:absolute;inset:0;opacity:0;visibility:hidden;transform:scale(1.02);
+    transition:opacity .6s ease,transform .6s ease,visibility .6s;overflow:hidden;
+  }
+  .slide.active{opacity:1;visibility:visible;transform:none}
+  .slide > *{position:absolute}
+  .row{display:contents}
+
+  /* Small logo: top left on desktop */
+  .logo{left:46px;top:38px;width:34px;z-index:5}
+  .logo img{width:100%;height:auto;display:block}
+
+  .grad{background-clip:text;-webkit-background-clip:text;color:transparent}
+
+  /* Cover */
+  .cover{background:var(--bg)}
+  .cover::before,.cover::after{content:"";position:absolute;inset:0}
+  .cover::before{background:var(--img,linear-gradient(135deg,#2a2226,#141013)) center/cover no-repeat;z-index:0}
+  .cover::after{background:rgba(13,10,14,.9);z-index:1}
+  .cover > *{z-index:2}
+  .cover > .logo{z-index:5}
+  .ctitle{left:58px;top:90px;margin:0;font:800 200px/190px 'Inter Tight',sans-serif;letter-spacing:-.065em;color:#fff;white-space:nowrap}
+  .ctitle span{display:block;padding:.06em .14em .1em 0;margin:-.06em 0 -.1em 0}
+  .ctitle .grad{background-image:var(--grad)}
+  .bgnote{left:58px;bottom:26px;font:500 14px 'Space Grotesk',sans-serif;color:rgba(255,255,255,.4);letter-spacing:.02em}
+
+  /* Showcase */
+  .showcase{
+    background:
+      radial-gradient(60% 95% at 0% 100%,rgba(255,140,40,.9) 0%,transparent 70%),
+      radial-gradient(45% 85% at 100% 15%,rgba(255,140,40,.85) 0%,transparent 70%),
+      var(--bg);
+  }
+  .client{left:0;right:0;top:20px;margin:0;text-align:center;font:400 58px/1 'Lilita One',sans-serif;letter-spacing:1px;color:#fff;z-index:2}
+  .col{position:absolute;top:116px;width:313px;height:557px;z-index:2}
+  .hdr{position:absolute;left:0;right:0;top:-38px;text-align:center;font:400 30px/1 'Lilita One',sans-serif;color:#fff;white-space:nowrap}
+  .vid{position:absolute;inset:0;background:#1b1619;overflow:hidden}
+  .vid iframe,.vid video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;z-index:1}
+  .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+      background:linear-gradient(160deg,#2a2226,#141013);color:#7d7278;font:500 14px 'Space Grotesk',sans-serif;text-align:center;padding:12px}
+  .ph b{font-size:44px;line-height:1;color:#ff5a1f}
+  .swipe-hint{display:none}
+
+  /* Thank you */
+  .octo{left:840px;top:20px;width:600px;height:645px;object-fit:contain;z-index:1;pointer-events:none}
+  .ttitle{left:84px;top:96px;margin:0;font:800 132px/117px 'Inter Tight',sans-serif;letter-spacing:-.055em;white-space:nowrap;z-index:2}
+  .ttitle span{display:block;padding:.08em .14em .1em 0;margin:-.08em 0 -.1em 0}
+  .ttitle span.grad{background-image:var(--grad)}
+  .sub{left:100px;top:446px;margin:0;font:500 34px/1.2 'Space Grotesk',sans-serif;color:#f2efe9;white-space:nowrap;z-index:2}
+  .sub2{left:100px;top:484px;margin:0;font:700 58px/1.1 'Space Grotesk',sans-serif;white-space:nowrap;z-index:2;
+        padding:.1em .14em .12em 0;margin-top:-.1em;margin-bottom:-.12em;background-image:var(--grad-red)}
+  .mail{left:100px;top:636px;margin:0;display:flex;align-items:center;gap:10px;font:400 20px/1 'Space Grotesk',sans-serif;color:#f2efe9;z-index:2}
+  .mail svg{width:22px;height:22px;flex:none}
+
+  /* Invisible click zones (desktop) */
+  .zone{position:absolute;top:0;bottom:0;width:78px;z-index:20}
+  .zone.l{left:0;cursor:w-resize}
+  .zone.r{right:0;cursor:e-resize}
+
+  /* Mobile nav bar: hidden on desktop */
+  .mnav{display:none}
+
+  /* ===== Mobile / tablet portrait ===== */
+  @media (max-width:900px){
+    #stage{position:fixed;inset:0;left:0;top:0;width:auto;height:auto;transform:none;background:var(--bg)}
+    .slide{
+      position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+      text-align:center;padding:22px 20px 118px;overflow-y:auto;transform:none;
+      transition:opacity .45s ease,visibility .45s;
+    }
+    .slide.active{opacity:1;visibility:visible}
+
+    /* Slide entrance: direction depends on how the user moved */
+    @keyframes slideFwd{from{opacity:0;transform:translateX(56px)}to{opacity:1;transform:none}}
+    @keyframes slideBack{from{opacity:0;transform:translateX(-56px)}to{opacity:1;transform:none}}
+    @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    .slide.active.fwd{animation:slideFwd .5s cubic-bezier(.2,.7,.2,1) both}
+    .slide.active.back{animation:slideBack .5s cubic-bezier(.2,.7,.2,1) both}
+
+    /* Content rises in one after another */
+    .slide.active > *{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+    .slide.active > :nth-child(2){animation-delay:.08s}
+    .slide.active > :nth-child(3){animation-delay:.16s}
+    .slide.active > :nth-child(4){animation-delay:.24s}
+    .slide.active > :nth-child(5){animation-delay:.32s}
+    .slide.active > :nth-child(6){animation-delay:.4s}
+
+    /* Every child in normal flow, centered */
+    .slide > *{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;margin:0;max-width:100%;flex:none}
+
+    /* Logo: centered in normal flow, sitting above the heading */
+    .slide > .logo{width:34px;margin:0 auto 18px!important;flex:none}
+
+    .zone,.bgnote{display:none}
+
+    /* Cover */
+    .ctitle{font-size:clamp(48px,16vw,110px);line-height:1;letter-spacing:-.05em;white-space:normal;margin-top:24px}
+    .ctitle span{padding:.06em .1em .08em 0;margin:-.06em 0 -.08em 0}
+
+    /* Showcase */
+    .client{font-size:clamp(36px,11vw,52px);line-height:1.05;white-space:normal;margin:0 0 22px}
+    .row{
+      display:flex;gap:14px;width:100vw;margin:0 -20px;padding:6px 0 10px;
+      overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+      padding-inline:calc(50vw - var(--cw)/2);
+    }
+    .row::-webkit-scrollbar{display:none}
+    .col{position:relative!important;flex:0 0 var(--cw);width:var(--cw);height:auto;top:auto!important;left:auto!important;
+         display:flex;flex-direction:column;scroll-snap-align:center;z-index:auto}
+    .hdr{position:relative!important;top:auto!important;left:auto!important;right:auto!important;margin:0 0 10px;font-size:24px;white-space:normal}
+    .vid{position:relative;inset:auto;width:100%;aspect-ratio:313/557}
+    .vid iframe,.vid video{position:absolute}
+
+    /* Faint swipe hint under the videos */
+    .swipe-hint{
+      display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;
+      font:500 12px 'Space Grotesk',sans-serif;letter-spacing:.18em;text-transform:uppercase;
+      color:rgba(255,255,255,.38);opacity:0;animation:hintIn 1s ease .9s forwards;
+    }
+    .swipe-hint svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .swipe-hint .la{animation:hintL 1.8s ease-in-out infinite}
+    .swipe-hint .ra{animation:hintR 1.8s ease-in-out infinite}
+    @keyframes hintIn{to{opacity:1}}
+    @keyframes hintL{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
+    @keyframes hintR{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+
+    /* Thank you */
+    .octo{width:min(56vw,240px);height:auto;aspect-ratio:600/645;margin:0 auto 18px;display:block}
+    .ttitle{font-size:clamp(48px,15vw,84px);line-height:1;letter-spacing:-.04em;white-space:normal;margin:0 0 22px}
+    .ttitle span{padding:.06em .1em .08em 0;margin:-.06em 0 -.08em 0}
+    .sub{font-size:18px;white-space:normal;margin:0 0 6px}
+    .sub2{font-size:clamp(34px,10vw,46px);white-space:normal;margin:6px 0 24px;padding:.1em .14em .12em 0}
+    .mail{font-size:16px;justify-content:center;flex-wrap:wrap;word-break:break-all}
+
+    /* Floating Prev / dots / Next bar */
+    .mnav{
+      display:flex;align-items:center;gap:14px;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));
+      transform:translateX(-50%);z-index:50;padding:8px 10px;border-radius:999px;
+      background:rgba(24,19,23,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+      border:1px solid rgba(255,90,31,.28);box-shadow:0 10px 30px rgba(0,0,0,.5);
+      animation:navIn .7s cubic-bezier(.2,.7,.2,1) both .2s;
+    }
+    @keyframes navIn{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}
+    .nbtn{
+      width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;
+      background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(255,60,20,.35);
+      transition:transform .18s ease,box-shadow .18s ease,opacity .25s ease;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .nbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+    .nbtn:active{transform:scale(.86)}
+    .nbtn:disabled{opacity:.28;box-shadow:none;cursor:default;transform:none}
+    .nbtn.next:not(:disabled){animation:nudge 1.8s ease-in-out infinite}
+    @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+    .dots{display:flex;align-items:center;gap:6px;max-width:44vw;overflow:hidden}
+    .dot{width:7px;height:7px;border-radius:99px;border:0;padding:0;background:rgba(255,255,255,.25);cursor:pointer;flex:none;
+         transition:width .35s ease,background .35s ease}
+    .dot.on{width:22px;background:var(--grad)}
+  }
+</style>
+</head>
+<body>
+
+<div id="stage"></div>
+
+<nav class="mnav" aria-label="Slide navigation">
+  <button class="nbtn prev" id="prevBtn" aria-label="Previous slide">
+    <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <div class="dots" id="dots"></div>
+  <button class="nbtn next" id="nextBtn" aria-label="Next slide">
+    <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+</nav>
+
+<script>
+/* =========================================================
+   CONTENT: add, remove or edit pages here.
+   - cover:    title lines + bg = your background image URL
+               (leave "" to show a faint placeholder)
+   - showcase: client name + 3 videos
+                 tag = label above the video (P2C, VO/BG MUSIC...), "" = shows LABEL
+                 yt  = YouTube video ID (e.g. "lMUbaH5W2EY"), "" = nothing
+                 mp4 = your video file URL or filename, used when yt is empty
+                       (plays muted and looped). Empty yt + mp4 shows the placeholder.
+   - thanks:   closing page + email
+   ========================================================= */
+const LOGO = '<img src="final_logo_animated-final.svg" alt="Littleocto logo">';
+
+const DECK = [
+  { type:'cover', title:['LittleOcto','UGC','Portfolio'], bg:'' },
+
+  { type:'showcase', client:'KURVES', videos:[
+      { tag:'P2C',         yt:'rD3FRZNnluQ' },
+      { tag:'VO/BG MUSIC', yt:'' },
+      { tag:'P2C',         yt:'' }
+  ]},
+
+  { type:'showcase', client:'NOOKY', videos:[
+      { tag:'P2C',  yt:'' },
+      { tag:'SKIT', yt:'' },
+      { tag:'SKIT', yt:'' }
+  ]},
+
+  { type:'showcase', client:'AAYUSH WELLNESS', videos:[
+      { tag:'TESTIMONIAL', yt:'' },
+      { tag:'TESTIMONIAL', yt:'' },
+      { tag:'TESTIMONIAL', yt:'' }
+  ]},
+
+  { type:'showcase', client:'SRI MANDIR STORE', videos:[
+      { tag:'VOX POP',       yt:'' },
+      { tag:'TESTIMONIAL',   yt:'' },
+      { tag:'P2C WARNING',   yt:'' }
+  ]},
+
+  { type:'showcase', client:'BODYLOVE', videos:[
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' }
+  ]},
+
+  { type:'showcase', client:'BRIGHT CARE', videos:[
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' }
+  ]},
+
+  { type:'showcase', client:'CENTRUM', videos:[
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' }
+  ]},
+
+  { type:'showcase', client:'DIVINE HINDU', videos:[
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' }
+  ]},
+
+  { type:'showcase', client:'DIVYA-GANDHAM', videos:[
+      { tag:'TESTIMONIAL', yt:'' },
+      { tag:'P2C',         yt:'' },
+      { tag:'VO/BG MUSIC', yt:'' }
+  ]},
+
+  { type:'showcase', client:'DRINKBUBZ', videos:[
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' }
+  ]},
+
+  { type:'showcase', client:'ESTUARY', videos:[
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' }
+  ]},
+
+  { type:'showcase', client:'GLITTERBOMB', videos:[
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' }
+  ]},
+
+  { type:'showcase', client:'TWIN BIRDS', videos:[
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' }
+  ]},
+
+  { type:'showcase', client:'LORAZZO', videos:[
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' }
+  ]},
+
+  { type:'showcase', client:'MOSAIC WELLNESS', videos:[
+      { tag:'P2C',         yt:'' },
+      { tag:'TESTIMONIAL', yt:'' },
+      { tag:'P2C/SKIT',    yt:'' }
+  ]},
+
+  { type:'showcase', client:'QUACK QUACK', videos:[
+      { tag:'TESTIMONIAL', yt:'' },
+      { tag:'P2C',         yt:'' }
+  ]},
+
+  { type:'showcase', client:'THE INDIAN GARAGE', videos:[
+      { tag:'P2C',         yt:'' },
+      { tag:'P2C',         yt:'' },
+      { tag:'TESTIMONIAL', yt:'' }
+  ]},
+
+  { type:'showcase', client:'TIMBERKALA', videos:[
+      { tag:'P2C',         yt:'' },
+      { tag:'P2C',         yt:'' },
+      { tag:'TESTIMONIAL', yt:'' }
+  ]},
+
+  { type:'showcase', client:'VAANYA VEDA LAB', videos:[
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' },
+      { tag:'P2C', yt:'' }
+  ]},
+
+  { type:'thanks', email:'hilittleocto@gmail.com' }
+];
+
+/* ---------- Rendering ---------- */
+const W = 1296, H = 729;
+const COL_X = [96, 491, 886];
+const MAIL_ICON = '<svg viewBox="0 0 24 24"><path fill="#ff4a1f" d="M2 5h20v14H2z"/><path fill="none" stroke="#0d0a0e" stroke-width="1.5" d="M2 6l10 7 10-7"/></svg>';
+const HINT = '<div class="swipe-hint" aria-hidden="true">' +
+  '<svg class="la" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>' +
+  '<span>Swipe for next video</span>' +
+  '<svg class="ra" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div>';
+
+function renderSlide(d){
+  switch(d.type){
+    case 'cover':
+      return `<section class="slide cover" style="--img:${d.bg ? `url('${d.bg}')` : 'linear-gradient(135deg,#2a2226,#141013)'}">
+        <div class="logo">${LOGO}</div>
+        <h1 class="ctitle">
+          <span class="grad">${d.title[0]}</span><span>${d.title[1]}</span><span>${d.title[2]}</span>
+        </h1>
+        ${d.bg ? '' : '<p class="bgnote">Background image placeholder: set bg in DECK</p>'}
+      </section>`;
+
+    case 'showcase':
+      return `<section class="slide showcase">
+        <div class="logo">${LOGO}</div>
+        <h2 class="client">${d.client}</h2>
+        <div class="row">
+        ${d.videos.map((v, k) => `
+          <div class="col" style="left:${COL_X[k]}px">
+            <div class="hdr">${v.tag || 'LABEL'}</div>
+            <div class="vid" data-yt="${v.yt || ''}" data-mp4="${v.mp4 || ''}">
+              ${!v.yt && !v.mp4 ? `<div class="ph"><b>&#9654;</b>Add YouTube ID<br>or video file in DECK</div>` : ''}
+            </div>
+          </div>`).join('')}
+        </div>
+        ${HINT}
+      </section>`;
+
+    case 'thanks':
+      return `<section class="slide thanks">
+        <img class="octo" src="final_logo_animated-final.svg" alt="">
+        <h2 class="ttitle"><span class="grad">ThankYou</span><span class="grad">So Much!</span></h2>
+        <p class="sub">Ready to turn views into cha-ching 💸?</p>
+        <p class="sub2 grad">Let's talk!</p>
+        <p class="mail">${MAIL_ICON}${d.email}</p>
+      </section>`;
+  }
+  return '';
+}
+
+const stage = document.getElementById('stage');
+stage.innerHTML = DECK.map(renderSlide).join('') +
+  '<div class="zone l" data-go="-1"></div><div class="zone r" data-go="1"></div>';
+const slides = [...stage.querySelectorAll('.slide')];
+const isMobile = matchMedia('(max-width:900px)');
+let cur = -1, nudgeTimers = [];
+
+/* ---------- Mobile nav controls ---------- */
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const dotsEl  = document.getElementById('dots');
+slides.forEach((_, k) => {
+  const b = document.createElement('button');
+  b.className = 'dot';
+  b.setAttribute('aria-label', 'Go to slide ' + (k + 1));
+  b.onclick = () => go(k);
+  dotsEl.appendChild(b);
+});
+prevBtn.onclick = () => go(cur - 1);
+nextBtn.onclick = () => go(cur + 1);
+
+/* ---------- Media: created only while its slide is visible ---------- */
+function mount(box, on){
+  const id = box.dataset.yt, mp4 = box.dataset.mp4;
+  let el = box.querySelector('iframe, video');
+  if (on && !el) {
+    if (id) {
+      // autoplay=1 + mute=1 lets the browser start the video by itself
+      el = document.createElement('iframe');
+      el.src = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&rel=0&modestbranding=1&playsinline=1`;
+      el.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      el.referrerPolicy = 'strict-origin-when-cross-origin';
+      el.allowFullscreen = true;
+      el.title = 'Video';
+    } else if (mp4) {
+      el = document.createElement('video');
+      el.src = mp4;
+      el.autoplay = el.loop = el.muted = el.playsInline = true;
+      el.setAttribute('playsinline', '');
+    }
+    if (el) box.prepend(el);
+  } else if (!on && el) {
+    el.remove();   // removing the element also stops playback
+  }
+}
+
+/* ---------- Navigation ---------- */
+function go(n){
+  const t = Math.max(0, Math.min(slides.length - 1, n));
+  if (t === cur) return;
+  const dir = t > cur ? 'fwd' : 'back';
+  cur = t;
+  nudgeTimers.forEach(clearTimeout); nudgeTimers = [];
+
+  slides.forEach((s, k) => {
+    const on = k === cur;
+    s.classList.remove('fwd', 'back');
+    s.classList.toggle('active', on);
+    if (on) s.classList.add(dir);
+    s.querySelectorAll('.vid').forEach(box => mount(box, on));
+  });
+  [...dotsEl.children].forEach((d, k) => d.classList.toggle('on', k === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  slides[cur].scrollTop = 0;
+
+  // Mobile: a small sideways nudge of the video row shows it can be swiped
+  const row = slides[cur].querySelector('.row');
+  if (row && isMobile.matches && row.scrollWidth > row.clientWidth) {
+    nudgeTimers.push(setTimeout(() => row.scrollTo({ left: 42, behavior: 'smooth' }), 900));
+    nudgeTimers.push(setTimeout(() => row.scrollTo({ left: 0, behavior: 'smooth' }), 1600));
+  }
+
+  try { history.replaceState(null, '', '#' + (cur + 1)); } catch (_) {}
+}
+
+// Click zones (desktop)
+stage.addEventListener('click', e => {
+  const z = e.target.closest('.zone');
+  if (z) go(cur + Number(z.dataset.go));
+});
+
+// Keyboard (desktop)
+addEventListener('keydown', e => {
+  switch (e.key) {
+    case 'ArrowRight': case 'PageDown': go(cur + 1); break;
+    case 'ArrowLeft':  case 'PageUp':   go(cur - 1); break;
+    case ' ': e.preventDefault(); go(cur + (e.shiftKey ? -1 : 1)); break;
+    case 'Home': go(0); break;
+    case 'End':  go(slides.length - 1); break;
+  }
+});
+
+// Swipe (mobile). Drags inside the video row scroll the row instead of changing slides.
+let x0 = null, y0 = null, inRow = false;
+stage.addEventListener('touchstart', e => {
+  x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  inRow = !!e.target.closest('.row');
+}, { passive: true });
+stage.addEventListener('touchend', e => {
+  if (x0 === null || inRow) { x0 = null; return; }
+  const dx = e.changedTouches[0].clientX - x0;
+  const dy = e.changedTouches[0].clientY - y0;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(cur + (dx < 0 ? 1 : -1));
+  x0 = null;
+});
+
+// Fit the desktop stage to the screen
+function fit(){
+  stage.style.setProperty('--s', Math.min(innerWidth / W, innerHeight / H));
+}
+addEventListener('resize', fit);
+fit();
+
+// Start (supports deep link like #3)
+const start = parseInt(location.hash.slice(1), 10);
+go(isNaN(start) ? 0 : start - 1);
+</script>
+</body>
+</html>
