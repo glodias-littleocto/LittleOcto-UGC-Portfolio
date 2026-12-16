@@ -50,6 +50,14 @@
   .ctitle .grad{background-image:var(--grad)}
   .bgnote{left:58px;bottom:26px;font:500 14px 'Space Grotesk',sans-serif;color:rgba(255,255,255,.4);letter-spacing:.02em}
 
+  /* Disclaimer (first slide only) */
+  .disclaimer{
+    left:58px;right:58px;bottom:22px;margin:0;z-index:3;
+    font:400 12.5px/1.6 'Space Grotesk',sans-serif;color:rgba(255,255,255,.5);letter-spacing:.01em;
+  }
+  .disclaimer a{color:#ff7a2e;text-decoration:none;border-bottom:1px solid rgba(255,122,46,.35);transition:color .2s ease}
+  .disclaimer a:hover{color:#ffb08a}
+
   /* Showcase */
   .showcase{
     background:
@@ -77,11 +85,39 @@
         padding:.1em .14em .12em 0;margin-top:-.1em;margin-bottom:-.12em;background-image:var(--grad-red)}
   .mail{left:100px;top:636px;margin:0;display:flex;align-items:center;gap:10px;font:400 20px/1 'Space Grotesk',sans-serif;color:#f2efe9;z-index:2}
   .mail svg{width:22px;height:22px;flex:none}
+  .mail a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(255,122,46,.5);transition:color .2s ease}
+  .mail a:hover{color:#ff7a2e}
 
   /* Invisible click zones (desktop) */
   .zone{position:absolute;top:0;bottom:0;width:78px;z-index:20}
   .zone.l{left:0;cursor:w-resize}
   .zone.r{right:0;cursor:e-resize}
+
+  /* Desktop arrows: show where to click, glow on hover */
+  .arr{
+    position:absolute;top:50%;width:58px;height:58px;margin-top:-29px;border-radius:50%;
+    display:grid;place-items:center;z-index:21;pointer-events:none;
+    background:rgba(24,19,23,.6);color:#ff5a1f;border:1px solid rgba(255,90,31,.4);
+    box-shadow:0 0 0 rgba(255,90,31,0);
+    transition:opacity .35s ease,background .35s ease,color .35s ease,box-shadow .35s ease,transform .35s ease;
+  }
+  .arr-r{right:24px}
+  .arr-l{left:24px}
+  .arr svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .arr::after{
+    content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(255,90,31,.5);
+    animation:ring 2.2s ease-out infinite;pointer-events:none;
+  }
+  .arr-r svg{animation:nudgeR 1.6s ease-in-out infinite}
+  .arr-l svg{animation:nudgeL 1.6s ease-in-out infinite}
+  @keyframes ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+  @keyframes nudgeR{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+  @keyframes nudgeL{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
+  .arr.hot{
+    background:var(--grad);color:#fff;border-color:transparent;transform:scale(1.08);
+    box-shadow:0 0 22px rgba(255,90,31,.75),0 0 60px rgba(255,60,20,.4);
+  }
+  .arr.off{opacity:0}
 
   /* Mobile nav bar: hidden on desktop */
   .mnav{display:none}
@@ -118,6 +154,10 @@
     .slide > .logo{width:34px;margin:0 auto 18px!important;flex:none}
 
     .zone,.bgnote{display:none}
+    .arr{display:none}
+
+    /* Disclaimer: bottom of the first slide, above the nav bar */
+    .disclaimer{margin:auto 0 0;padding:0 4px;font-size:11px;line-height:1.55;text-align:center}
 
     /* Cover */
     .ctitle{font-size:clamp(48px,16vw,110px);line-height:1;letter-spacing:-.05em;white-space:normal;margin-top:24px}
@@ -209,9 +249,10 @@
                  yt  = YouTube video ID (e.g. "lMUbaH5W2EY"), "" = nothing
                  mp4 = your video file URL or filename, used when yt is empty
                        (plays muted and looped). Empty yt + mp4 shows the placeholder.
-   - thanks:   closing page + email
+   - thanks:   closing page + contact link
    ========================================================= */
 const LOGO = '<img src="final_logo_animated-final.svg" alt="Littleocto logo">';
+const CONTACT_URL = 'https://www.littleocto.com/contact-us';
 
 const DECK = [
   { type:'cover', title:['LittleOcto','UGC','Portfolio'], bg:'UGC Portfolio Littleocto.png' },
@@ -312,7 +353,7 @@ const DECK = [
 
 { type:'showcase', client:'THE INDIAN GARAGE', videos:[
     { tag:'P2C',         yt:'pr-XxLGSP6s' },
-    { tag:'P2C',         yt:'jXFptAVZSMg' },
+    { tag:'P2C',         yt:'jXFptAVZSMg' }
 ]},
 
 { type:'showcase', client:'TIMBERKALA', videos:[
@@ -326,7 +367,7 @@ const DECK = [
     { tag:'P2C', yt:'SMgUtXVjGRI' },
     { tag:'P2C', yt:'-6Mf9gzsf8k' }
 ]},
-  { type:'thanks', email:'hilittleocto@gmail.com' }
+  { type:'thanks', link:CONTACT_URL }
 ];
 
 /* ---------- Rendering ---------- */
@@ -337,6 +378,7 @@ const HINT = '<div class="swipe-hint" aria-hidden="true">' +
   '<svg class="la" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>' +
   '<span>Swipe for next video</span>' +
   '<svg class="ra" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div>';
+const DISCLAIMER = `<p class="disclaimer" style="color:#ff7a2e">Disclaimer: This portfolio is created only to demonstrate our skills and capabilities. All videos, music and other assets belong to their respective copyright owners. For removal requests or any issues, <a href="${CONTACT_URL}" target="_blank" rel="noopener">contact us here</a>.</p>`;
 
 function renderSlide(d){
   switch(d.type){
@@ -347,6 +389,7 @@ function renderSlide(d){
           <span class="grad">${d.title[0]}</span><span>${d.title[1]}</span><span>${d.title[2]}</span>
         </h1>
         ${d.bg ? '' : '<p class="bgnote">Background image placeholder: set bg in DECK</p>'}
+        ${DISCLAIMER}
       </section>`;
 
     case 'showcase':
@@ -371,7 +414,7 @@ function renderSlide(d){
         <h2 class="ttitle"><span class="grad">ThankYou</span><span class="grad">So Much!</span></h2>
         <p class="sub">Ready to turn views into cha-ching 💸?</p>
         <p class="sub2 grad">Let's talk!</p>
-        <p class="mail">${MAIL_ICON}${d.email}</p>
+        <p class="mail">${MAIL_ICON}<a href="${d.link}" target="_blank" rel="noopener">Start your project with us &rarr;</a></p>
       </section>`;
   }
   return '';
@@ -379,10 +422,21 @@ function renderSlide(d){
 
 const stage = document.getElementById('stage');
 stage.innerHTML = DECK.map(renderSlide).join('') +
-  '<div class="zone l" data-go="-1"></div><div class="zone r" data-go="1"></div>';
+  '<div class="zone l" data-go="-1"></div><div class="zone r" data-go="1"></div>' +
+  '<button class="arr arr-l" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>' +
+  '<button class="arr arr-r" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>';
 const slides = [...stage.querySelectorAll('.slide')];
+const arrL = stage.querySelector('.arr-l');
+const arrR = stage.querySelector('.arr-r');
 const isMobile = matchMedia('(max-width:900px)');
 let cur = -1, nudgeTimers = [];
+
+/* ---------- Desktop arrow glow on hover ---------- */
+stage.querySelectorAll('.zone').forEach(z => {
+  const arr = z.classList.contains('l') ? arrL : arrR;
+  z.addEventListener('mouseenter', () => arr.classList.add('hot'));
+  z.addEventListener('mouseleave', () => arr.classList.remove('hot'));
+});
 
 /* ---------- Mobile nav controls ---------- */
 const prevBtn = document.getElementById('prevBtn');
@@ -442,6 +496,10 @@ function go(n){
   prevBtn.disabled = cur === 0;
   nextBtn.disabled = cur === slides.length - 1;
   slides[cur].scrollTop = 0;
+
+  // Desktop arrows: hide where there is no page to move to
+  arrL.classList.toggle('off', cur === 0);
+  arrR.classList.toggle('off', cur === slides.length - 1);
 
   // Mobile: a small sideways nudge of the video row shows it can be swiped
   const row = slides[cur].querySelector('.row');
